@@ -356,12 +356,16 @@ PVs(e):
   pvs = Texts(e.permissible_values)
   for e' in e.inherits:
     pvs = pvs U PVs(e')
+  for e' in e.include:
+    pvs = pvs U PVs(e')
   for e' in e.minus:
     pvs = pvs - PVs(e')
   for pv in e.concepts:
     pvs = pvs U pv
   for q in e.reachable_from:
     pvs = pvs U ResolveQuery(q)
+  if e.matches:
+    pvs = pvs U ResolveMatch(e.matches)
 ```
 
 The `ResolveQuery` applied to `q` operates over an external ontology of vocabulary resource
@@ -379,6 +383,18 @@ ResolveQuery(q: EnumExpression):
   for n in q.source_nodes
     pvs = pvs U Closure(G, parent, n)
     if q.reflexive:
+      pvs = pvs U {n}
+  return pvs
+```
+
+`ResolveMatch` applied to `q` returns the identifiers of the concepts in `q.source_ontology`
+that match the regular expression `q.identifier_pattern`.
+
+```
+ResolveMatch(q: MatchQuery):
+  pvs = {}
+  for n in Concepts(q.source_ontology):
+    if n matches q.identifier_pattern:
       pvs = pvs U {n}
   return pvs
 ```
