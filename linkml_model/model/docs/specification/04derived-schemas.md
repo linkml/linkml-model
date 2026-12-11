@@ -356,29 +356,45 @@ PVs(e):
   pvs = Texts(e.permissible_values)
   for e' in e.inherits:
     pvs = pvs U PVs(e')
+  for e' in e.include:
+    pvs = pvs U PVs(e')
   for e' in e.minus:
     pvs = pvs - PVs(e')
   for pv in e.concepts:
     pvs = pvs U pv
-  for q in e.reachable_from:
-    pvs = pvs U ResolveQuery(q)
+  if e.reachable_from:
+    pvs = pvs U ResolveQuery(e.reachable_from)
+  if e.matches:
+    pvs = pvs U ResolveMatch(e.matches)
 ```
 
 The `ResolveQuery` applied to `q` operates over an external ontology of vocabulary resource
-indicated by `r.source_ontology`. Each such ontology has a *graph presentation* which the
+indicated by `q.source_ontology`. Each such ontology has a *graph presentation* which the
 query is resolved against. Each resource may choose to present itself as a graph in an application
 specific way. For OWL ontologies, it is recommended that the OWL TBox is presented as a graph
 following the Relation Graph pattern, i.e. axioms such as `A SubClassOf R some B` are presented as
 edges from `A` to `B` with label `R`.
 
 ```
-ResolveQuery(q: EnumExpression):
+ResolveQuery(q: ReachabilityQuery):
   G = as_graph(q.source_ontology)
-  G = FilterEdges(p in g.relationship_types)
+  G = FilterEdges(p in q.relationship_types)
   pvs = {}
   for n in q.source_nodes
     pvs = pvs U Closure(G, parent, n)
-    if q.reflexive:
+    if q.include_self:
+      pvs = pvs U {n}
+  return pvs
+```
+
+`ResolveMatch` applied to `q` returns the identifiers of the concepts in `q.source_ontology`
+that match the regular expression `q.identifier_pattern`.
+
+```
+ResolveMatch(q: MatchQuery):
+  pvs = {}
+  for n in Concepts(q.source_ontology):
+    if n matches q.identifier_pattern:
       pvs = pvs U {n}
   return pvs
 ```
