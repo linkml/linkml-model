@@ -172,7 +172,7 @@ slots:
     in_subset:
       - BasicSubset
     todos:
-      - Change the range to langstring
+      - Change the range to LocalizedText
 
   conforms_to:
     domain: element
@@ -274,7 +274,7 @@ slots:
     in_subset:
       - BasicSubset
     todos:
-      - Change the range to langstring
+      - Change the range to LocalizedText
 
   structured_aliases:
     slot_uri: skosxl:altLabel
@@ -2578,6 +2578,33 @@ classes:
 
   Anything:
     class_uri: linkml:Any
+
+  LocalizedText:
+    class_uri: linkml:LocalizedText
+    description: >-
+      Text with optional translations. A value is either a plain string with no language tag,
+      or a multi-language mapping from language tags to the text in that language, with at least one entry.
+      Like linkml:Any, this is a special class, recognised by its class_uri.
+    notes:
+      - In JSON and YAML, a plain value is a string, and a multi-language value is an object whose keys are language tags and whose values are strings.
+      - In RDF, a plain value is an xsd:string literal, and a multi-language value is one rdf:langString literal per entry, each with its language tag.
+      - Language tags should be well-formed BCP 47 tags (e.g. "en", "pl", "en-US", "zh-Hant").
+      - |
+        Language tags are compared ignoring case: "EN-us" and "en-US" are the same tag.
+        A multi-language value must not have two tags that collide in this way.
+      - |
+        How entries are matched to a requested tag is left to the implementation. Implementations should
+        document which approach they use, and should return the same text each time for the same value and tag.
+    examples:
+      - value: some text
+        description: a plain value
+      - object:
+          en: some text
+          pl: jakiś tekst
+        description: a multi-language value
+    todos:
+      - Support this class in linkml (Python) generators and linkml_runtime, the same way linkml:Any is handled
+      - Decide how to handle cases when this class is multivalued, as the JSON <-> RDF mapping gets fuzzy.
 
   common_metadata:
     description: Generic metadata shared across definitions
