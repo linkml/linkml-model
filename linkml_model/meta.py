@@ -658,7 +658,7 @@ class AnonymousTypeExpression(YAMLRoot):
     """
     A type expression that is not a top-level named type definition. Used for nesting.
     """
-    _inherited_slots: ClassVar[list[str]] = ["pattern", "structured_pattern", "equals_string", "equals_string_in", "equals_number", "minimum_value", "maximum_value"]
+    _inherited_slots: ClassVar[list[str]] = ["pattern", "structured_pattern", "minimum_length", "maximum_length", "equals_string", "equals_string_in", "equals_number", "minimum_value", "maximum_value"]
 
     class_class_uri: ClassVar[URIRef] = LINKML["AnonymousTypeExpression"]
     class_class_curie: ClassVar[str] = "linkml:AnonymousTypeExpression"
@@ -667,6 +667,8 @@ class AnonymousTypeExpression(YAMLRoot):
 
     pattern: Optional[str] = None
     structured_pattern: Optional[Union[dict, "PatternExpression"]] = None
+    minimum_length: Optional[int] = None
+    maximum_length: Optional[int] = None
     unit: Optional[Union[dict, UnitOfMeasure]] = None
     implicit_prefix: Optional[str] = None
     equals_string: Optional[str] = None
@@ -685,6 +687,12 @@ class AnonymousTypeExpression(YAMLRoot):
 
         if self.structured_pattern is not None and not isinstance(self.structured_pattern, PatternExpression):
             self.structured_pattern = PatternExpression(**as_dict(self.structured_pattern))
+
+        if self.minimum_length is not None and not isinstance(self.minimum_length, int):
+            self.minimum_length = int(self.minimum_length)
+
+        if self.maximum_length is not None and not isinstance(self.maximum_length, int):
+            self.maximum_length = int(self.maximum_length)
 
         if self.unit is not None and not isinstance(self.unit, UnitOfMeasure):
             self.unit = UnitOfMeasure(**as_dict(self.unit))
@@ -726,7 +734,7 @@ class TypeDefinition(Element):
     """
     an element that whose instances are atomic scalar values that can be mapped to primitive types
     """
-    _inherited_slots: ClassVar[list[str]] = ["base", "uri", "repr", "pattern", "structured_pattern", "equals_string", "equals_string_in", "equals_number", "minimum_value", "maximum_value"]
+    _inherited_slots: ClassVar[list[str]] = ["base", "uri", "repr", "pattern", "structured_pattern", "minimum_length", "maximum_length", "equals_string", "equals_string_in", "equals_number", "minimum_value", "maximum_value"]
 
     class_class_uri: ClassVar[URIRef] = LINKML["TypeDefinition"]
     class_class_curie: ClassVar[str] = "linkml:TypeDefinition"
@@ -741,6 +749,8 @@ class TypeDefinition(Element):
     union_of: Optional[Union[Union[str, TypeDefinitionName], list[Union[str, TypeDefinitionName]]]] = empty_list()
     pattern: Optional[str] = None
     structured_pattern: Optional[Union[dict, "PatternExpression"]] = None
+    minimum_length: Optional[int] = None
+    maximum_length: Optional[int] = None
     unit: Optional[Union[dict, UnitOfMeasure]] = None
     implicit_prefix: Optional[str] = None
     equals_string: Optional[str] = None
@@ -780,6 +790,12 @@ class TypeDefinition(Element):
 
         if self.structured_pattern is not None and not isinstance(self.structured_pattern, PatternExpression):
             self.structured_pattern = PatternExpression(**as_dict(self.structured_pattern))
+
+        if self.minimum_length is not None and not isinstance(self.minimum_length, int):
+            self.minimum_length = int(self.minimum_length)
+
+        if self.maximum_length is not None and not isinstance(self.maximum_length, int):
+            self.maximum_length = int(self.maximum_length)
 
         if self.unit is not None and not isinstance(self.unit, UnitOfMeasure):
             self.unit = UnitOfMeasure(**as_dict(self.unit))
@@ -1483,7 +1499,7 @@ class TypeExpression(Expression):
     """
     An abstract class grouping named types and anonymous type expressions
     """
-    _inherited_slots: ClassVar[list[str]] = ["pattern", "structured_pattern", "equals_string", "equals_string_in", "equals_number", "minimum_value", "maximum_value"]
+    _inherited_slots: ClassVar[list[str]] = ["pattern", "structured_pattern", "minimum_length", "maximum_length", "equals_string", "equals_string_in", "equals_number", "minimum_value", "maximum_value"]
 
     class_class_uri: ClassVar[URIRef] = LINKML["TypeExpression"]
     class_class_curie: ClassVar[str] = "linkml:TypeExpression"
@@ -1492,6 +1508,8 @@ class TypeExpression(Expression):
 
     pattern: Optional[str] = None
     structured_pattern: Optional[Union[dict, "PatternExpression"]] = None
+    minimum_length: Optional[int] = None
+    maximum_length: Optional[int] = None
     unit: Optional[Union[dict, UnitOfMeasure]] = None
     implicit_prefix: Optional[str] = None
     equals_string: Optional[str] = None
@@ -1510,6 +1528,12 @@ class TypeExpression(Expression):
 
         if self.structured_pattern is not None and not isinstance(self.structured_pattern, PatternExpression):
             self.structured_pattern = PatternExpression(**as_dict(self.structured_pattern))
+
+        if self.minimum_length is not None and not isinstance(self.minimum_length, int):
+            self.minimum_length = int(self.minimum_length)
+
+        if self.maximum_length is not None and not isinstance(self.maximum_length, int):
+            self.maximum_length = int(self.maximum_length)
 
         if self.unit is not None and not isinstance(self.unit, UnitOfMeasure):
             self.unit = UnitOfMeasure(**as_dict(self.unit))
@@ -1989,7 +2013,7 @@ class SlotExpression(Expression):
     """
     an expression that constrains the range of values a slot can take
     """
-    _inherited_slots: ClassVar[list[str]] = ["range", "required", "recommended", "multivalued", "inlined", "inlined_as_list", "minimum_value", "maximum_value", "pattern", "structured_pattern", "value_presence", "equals_string", "equals_string_in", "equals_number", "equals_expression", "exact_cardinality", "minimum_cardinality", "maximum_cardinality", "array"]
+    _inherited_slots: ClassVar[list[str]] = ["range", "required", "recommended", "multivalued", "inlined", "inlined_as_list", "minimum_value", "maximum_value", "pattern", "structured_pattern", "minimum_length", "maximum_length", "value_presence", "equals_string", "equals_string_in", "equals_number", "equals_expression", "exact_cardinality", "minimum_cardinality", "maximum_cardinality", "array"]
 
     class_class_uri: ClassVar[URIRef] = LINKML["SlotExpression"]
     class_class_curie: ClassVar[str] = "linkml:SlotExpression"
@@ -2009,6 +2033,8 @@ class SlotExpression(Expression):
     maximum_value: Optional[Union[dict, Anything]] = None
     pattern: Optional[str] = None
     structured_pattern: Optional[Union[dict, "PatternExpression"]] = None
+    minimum_length: Optional[int] = None
+    maximum_length: Optional[int] = None
     unit: Optional[Union[dict, UnitOfMeasure]] = None
     implicit_prefix: Optional[str] = None
     value_presence: Optional[Union[str, "PresenceEnum"]] = None
@@ -2061,6 +2087,12 @@ class SlotExpression(Expression):
 
         if self.structured_pattern is not None and not isinstance(self.structured_pattern, PatternExpression):
             self.structured_pattern = PatternExpression(**as_dict(self.structured_pattern))
+
+        if self.minimum_length is not None and not isinstance(self.minimum_length, int):
+            self.minimum_length = int(self.minimum_length)
+
+        if self.maximum_length is not None and not isinstance(self.maximum_length, int):
+            self.maximum_length = int(self.maximum_length)
 
         if self.unit is not None and not isinstance(self.unit, UnitOfMeasure):
             self.unit = UnitOfMeasure(**as_dict(self.unit))
@@ -2123,7 +2155,7 @@ class SlotExpression(Expression):
 
 @dataclass(repr=False)
 class AnonymousSlotExpression(AnonymousExpression):
-    _inherited_slots: ClassVar[list[str]] = ["range", "required", "recommended", "multivalued", "inlined", "inlined_as_list", "minimum_value", "maximum_value", "pattern", "structured_pattern", "value_presence", "equals_string", "equals_string_in", "equals_number", "equals_expression", "exact_cardinality", "minimum_cardinality", "maximum_cardinality", "array"]
+    _inherited_slots: ClassVar[list[str]] = ["range", "required", "recommended", "multivalued", "inlined", "inlined_as_list", "minimum_value", "maximum_value", "pattern", "structured_pattern", "minimum_length", "maximum_length", "value_presence", "equals_string", "equals_string_in", "equals_number", "equals_expression", "exact_cardinality", "minimum_cardinality", "maximum_cardinality", "array"]
 
     class_class_uri: ClassVar[URIRef] = LINKML["AnonymousSlotExpression"]
     class_class_curie: ClassVar[str] = "linkml:AnonymousSlotExpression"
@@ -2143,6 +2175,8 @@ class AnonymousSlotExpression(AnonymousExpression):
     maximum_value: Optional[Union[dict, Anything]] = None
     pattern: Optional[str] = None
     structured_pattern: Optional[Union[dict, "PatternExpression"]] = None
+    minimum_length: Optional[int] = None
+    maximum_length: Optional[int] = None
     unit: Optional[Union[dict, UnitOfMeasure]] = None
     implicit_prefix: Optional[str] = None
     value_presence: Optional[Union[str, "PresenceEnum"]] = None
@@ -2195,6 +2229,12 @@ class AnonymousSlotExpression(AnonymousExpression):
 
         if self.structured_pattern is not None and not isinstance(self.structured_pattern, PatternExpression):
             self.structured_pattern = PatternExpression(**as_dict(self.structured_pattern))
+
+        if self.minimum_length is not None and not isinstance(self.minimum_length, int):
+            self.minimum_length = int(self.minimum_length)
+
+        if self.maximum_length is not None and not isinstance(self.maximum_length, int):
+            self.maximum_length = int(self.maximum_length)
 
         if self.unit is not None and not isinstance(self.unit, UnitOfMeasure):
             self.unit = UnitOfMeasure(**as_dict(self.unit))
@@ -2260,7 +2300,7 @@ class SlotDefinition(Definition):
     """
     an element that describes how instances are related to other instances
     """
-    _inherited_slots: ClassVar[list[str]] = ["domain", "inherited", "readonly", "ifabsent", "list_elements_unique", "list_elements_ordered", "shared", "key", "identifier", "designates_type", "role", "relational_role", "range", "required", "recommended", "multivalued", "inlined", "inlined_as_list", "minimum_value", "maximum_value", "pattern", "structured_pattern", "value_presence", "equals_string", "equals_string_in", "equals_number", "equals_expression", "exact_cardinality", "minimum_cardinality", "maximum_cardinality", "array"]
+    _inherited_slots: ClassVar[list[str]] = ["domain", "inherited", "readonly", "ifabsent", "list_elements_unique", "list_elements_ordered", "shared", "key", "identifier", "designates_type", "role", "relational_role", "range", "required", "recommended", "multivalued", "inlined", "inlined_as_list", "minimum_value", "maximum_value", "pattern", "structured_pattern", "minimum_length", "maximum_length", "value_presence", "equals_string", "equals_string_in", "equals_number", "equals_expression", "exact_cardinality", "minimum_cardinality", "maximum_cardinality", "array"]
 
     class_class_uri: ClassVar[URIRef] = LINKML["SlotDefinition"]
     class_class_curie: ClassVar[str] = "linkml:SlotDefinition"
@@ -2321,6 +2361,8 @@ class SlotDefinition(Definition):
     maximum_value: Optional[Union[dict, Anything]] = None
     pattern: Optional[str] = None
     structured_pattern: Optional[Union[dict, "PatternExpression"]] = None
+    minimum_length: Optional[int] = None
+    maximum_length: Optional[int] = None
     unit: Optional[Union[dict, UnitOfMeasure]] = None
     implicit_prefix: Optional[str] = None
     value_presence: Optional[Union[str, "PresenceEnum"]] = None
@@ -2504,6 +2546,12 @@ class SlotDefinition(Definition):
 
         if self.structured_pattern is not None and not isinstance(self.structured_pattern, PatternExpression):
             self.structured_pattern = PatternExpression(**as_dict(self.structured_pattern))
+
+        if self.minimum_length is not None and not isinstance(self.minimum_length, int):
+            self.minimum_length = int(self.minimum_length)
+
+        if self.maximum_length is not None and not isinstance(self.maximum_length, int):
+            self.maximum_length = int(self.maximum_length)
 
         if self.unit is not None and not isinstance(self.unit, UnitOfMeasure):
             self.unit = UnitOfMeasure(**as_dict(self.unit))
@@ -5108,6 +5156,12 @@ slots.partial_match = Slot(uri=LINKML.partial_match, name="partial_match", curie
 
 slots.pattern = Slot(uri=LINKML.pattern, name="pattern", curie=LINKML.curie('pattern'),
                    model_uri=LINKML.pattern, domain=Definition, range=Optional[str])
+
+slots.minimum_length = Slot(uri=LINKML.minimum_length, name="minimum_length", curie=LINKML.curie('minimum_length'),
+                   model_uri=LINKML.minimum_length, domain=None, range=Optional[int])
+
+slots.maximum_length = Slot(uri=LINKML.maximum_length, name="maximum_length", curie=LINKML.curie('maximum_length'),
+                   model_uri=LINKML.maximum_length, domain=None, range=Optional[int])
 
 slots.syntax = Slot(uri=LINKML.syntax, name="syntax", curie=LINKML.curie('syntax'),
                    model_uri=LINKML.syntax, domain=PatternExpression, range=Optional[str])
