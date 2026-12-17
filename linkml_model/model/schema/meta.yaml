@@ -1239,8 +1239,9 @@ slots:
     description: Inline definition of class-scoped slots
     comments:
       - >-
-        Attributes are an alternative way of defining class-specific slots.
-        They are equivalent to slots that are only available within the scope of class and its descendants.
+        Attributes define slots locally on a class and are available to that class and its descendants.
+        They are not added to the schema's top-level slot definitions.
+        Attributes can be specialized via slot_usage.
     in_subset:
       - SpecificationSubset
       - MinimalSubset
