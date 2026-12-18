@@ -1956,12 +1956,11 @@ slots:
     description: >-
       True means that the value of the type designator slot in a given object MAY refer to an unknown class, in which case
       (i) the object should be assumed to be an instance of the base class (the class in which the type designator slot is
-      defined), and (ii) the value of the type designator slot should be preserved as it is.
+      defined) or an instance of the class that is set as the range of the slot to which the object is to be assigned (which
+      may be the base class or any descendant class), and (ii) the value of the type designator slot should be preserved as
+      it is.
     comments:
       - This slot only makes sense for a slot that is a type designator slot.
-      - >-
-        Setting this slot to True only makes sense if the base class is NOT abstract; if the base class is abstract, then by
-        definition it cannot be instantiated, so an object cannot be assumed to be an instance of the base class.
       - >-
         This slot is intended to allow a schema to be extended by another schema (that could add new subclasses to the original
         base class) while ensuring that data conformant to the extended schema can still be considered valid against the original
