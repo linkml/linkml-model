@@ -166,11 +166,12 @@ For example, a permissible value `BIZ` with meaning `ex:Business` designates
 a class with URI `ex:Business`. Without a meaning, `BIZ` does not designate
 a class named `Business`.
 
-For example, given an instance
+For a string-valued type designator, suppose the initial target class
+when deserializing from JSON is `Organization`:
 
 > `Organization(name="acme", type=String^"Business")`
 
-And a schema that includes:
+The schema includes the following definitions:
 
 ```python
 ClassDefinition(
@@ -184,7 +185,13 @@ ClassDefinition(
     ...
 ```
 
-This will pass the `DesignatedType` check, because:
+Because `type` designates the instance type, the *deepening* procedure in
+[Mapping from JSON](06mapping.md#mapping-from-json) uses `"Business"` to
+resolve the instance class to `Business`, a subclass of `Organization`.
+The `DesignatedType` check therefore uses `A*(Business)`, not the ancestor
+set of the initial target class `Organization`.
+
+The instance passes the `DesignatedType` check because:
 
 * `A*(ClassDefinition&Business) = { ..., ClassDefinition&Organization, ... }`
 * `Norm(A*(ClassDefinition&Business), TypeDefinition&string) = { ..., String^"Business", ... }`
