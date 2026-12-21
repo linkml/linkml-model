@@ -144,10 +144,12 @@ The following checks only match when `i` is an **InstanceOfClass**
 For the `DesignatedType` check, `Norm(C, R)` is the set of instance values
 that designate any class `c` in `C` for a slot of range `R`.
 
-For each class `c` and each value `x` matching range `R` in the table
-below, include the typed instance `R^x` in `Norm(C, R)`.
+For a scalar range, use the first type listed in the table encountered
+when starting at `R` and following `typeof` toward its ancestors. For each
+class `c` and each matching value `x`, include `R^x` in `Norm(C, R)`.
+The value retains its declared type `R` and remains subject to its constraints.
 
-| Range        | Matching values for `c`                              |
+| Type         | Matching values for `c`                              |
 |--------------|------------------------------------------------------|
 | `string`     | { `c.name` }                                         |
 | `curie`      | { **CURIE**(`c.class_uri`) }                         |
