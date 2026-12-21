@@ -1003,7 +1003,7 @@
 
 
 <h1 id="slot-attributes">Slot: attributes</h1>
-<p><em>Inline definition of slots</em></p>
+<p><em>Inline definition of class-scoped slots</em></p>
 <div>
 <p>URI: <a href="https://w3id.org/linkml/attributes">linkml:attributes</a></p>
 <!-- no inheritance hierarchy -->
@@ -1077,7 +1077,7 @@
 </ul>
 <h2 id="comments">Comments</h2>
 <ul>
-<li>attributes are an alternative way of defining new slots.  An attribute adds a slot to the global space in the form <class_name>__<slot_name> (lower case, double underscores).  Attributes can be specialized via slot_usage.</li>
+<li>Attributes define slots locally on a class and are available to that class and its descendants. They are not added to the schema's top-level slot definitions. Attributes can be specialized via slot_usage.</li>
 </ul>
 <h2 id="identifier-and-mapping-information">Identifier and Mapping Information</h2>
 <h3 id="administrative-metadata">Administrative Metadata</h3>
@@ -1109,10 +1109,10 @@
 <details>
 
 <pre><code class="language-yaml">name: attributes
-description: Inline definition of slots
+description: Inline definition of class-scoped slots
 comments:
-- attributes are an alternative way of defining new slots.  An attribute adds a slot
-  to the global space in the form &lt;class_name&gt;__&lt;slot_name&gt; (lower case, double underscores).  Attributes
+- Attributes define slots locally on a class and are available to that class and its
+  descendants. They are not added to the schema's top-level slot definitions. Attributes
   can be specialized via slot_usage.
 in_subset:
 - SpecificationSubset

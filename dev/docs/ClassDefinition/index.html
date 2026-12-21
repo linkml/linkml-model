@@ -936,7 +936,7 @@
 <tr>
 <td><a href="../attributes/">attributes</a></td>
 <td>* <br/> <a href="../SlotDefinition/">SlotDefinition</a></td>
-<td>Inline definition of slots</td>
+<td>Inline definition of class-scoped slots</td>
 <td>direct</td>
 </tr>
 <tr>
@@ -1701,11 +1701,11 @@ attributes:
     inlined: true
   attributes:
     name: attributes
-    description: Inline definition of slots
+    description: Inline definition of class-scoped slots
     comments:
-    - attributes are an alternative way of defining new slots.  An attribute adds
-      a slot to the global space in the form &lt;class_name&gt;__&lt;slot_name&gt; (lower case,
-      double underscores).  Attributes can be specialized via slot_usage.
+    - Attributes define slots locally on a class and are available to that class and
+      its descendants. They are not added to the schema's top-level slot definitions.
+      Attributes can be specialized via slot_usage.
     in_subset:
     - SpecificationSubset
     - MinimalSubset
