@@ -171,7 +171,7 @@ Any instance *c* of a ClassDefinition may have assignments in any of the followi
 | [mixins](../mixins.md) | 0..* <br/> [ClassDefinition](../ClassDefinition.md)  | A collection of secondary parent mixin classes from which inheritable metaslo...  |
 | [slots](../slots.md) | 0..* <br/> [SlotDefinition](../SlotDefinition.md)  | collection of slot names that are applicable to a class   |
 | [slot_usage](../slot_usage.md) | 0..* <br/> [SlotDefinition](../SlotDefinition.md)  | the refinement of a slot in the context of the containing class definition  |
-| [attributes](../attributes.md) | 0..* <br/> [SlotDefinition](../SlotDefinition.md)  | Inline definition of slots   |
+| [attributes](../attributes.md) | 0..* <br/> [SlotDefinition](../SlotDefinition.md)  | Inline definition of class-scoped slots   |
 | [tree_root](../tree_root.md) | 0..1 <br/> [xsd:boolean](http://www.w3.org/2001/XMLSchema#boolean)  | indicator that this is the root class in tree structures   |
 | [rank](../rank.md) | 0..1 <br/> [xsd:integer](http://www.w3.org/2001/XMLSchema#integer)  | the relative order in which the element occurs, lower values are given...   |
 | [any_of](../any_of.md) | 0..* <br/> [AnonymousClassExpression](../AnonymousClassExpression.md)  | holds if at least one of the expressions hold   |
