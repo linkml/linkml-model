@@ -359,13 +359,14 @@ PVs(e):
   for e' in e.include:
     pvs = pvs U PVs(e')
   for pv in e.concepts:
-    pvs = pvs U pv
+    pvs = pvs U {pv}
   if e.reachable_from:
     pvs = pvs U ResolveQuery(e.reachable_from)
   if e.matches:
     pvs = pvs U ResolveMatch(e.matches)
   for e' in e.minus:
     pvs = pvs - PVs(e')
+  return pvs
 ```
 
 `minus` is subtracted last, so it also removes values that `concepts`, `reachable_from` and
