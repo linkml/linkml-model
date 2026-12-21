@@ -399,8 +399,6 @@ Omitted lists are treated as empty. `ResolveCodeSet` applies `pv_formula` to
 the declared code set, taking any version qualifier into account. If `pv_formula`
 is absent, the result is unresolved.
 
-`ResolveMatch` returns the concept identifiers in `source_ontology`
-that match the regular expression `identifier_pattern`.
 A constraint that cannot be evaluated contributes an
 unknown set to the calculation. A query that succeeds with no results
 contributes the empty set.
@@ -442,6 +440,20 @@ ResolveQuery(q: ReachabilityQuery):
     pvs = pvs ∪ (reached - {n})
     if q.include_self:
       pvs = pvs ∪ {n}
+  return pvs
+```
+
+`ResolveMatch` searches each concept identifier in the source ontology,
+not its label. The regular expression can match any part of the identifier.
+For example, `123` matches both `EX:123` and `EX:1234`. Use `^EX:123$`
+to match only the complete CURIE `EX:123`.
+
+```
+ResolveMatch(q: MatchQuery):
+  pvs = {}
+  for id in ConceptIdentifiers(q.source_ontology):
+    if RegexSearch(q.identifier_pattern, id):
+      pvs = pvs ∪ {id}
   return pvs
 ```
 
