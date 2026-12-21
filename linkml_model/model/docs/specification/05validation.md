@@ -144,21 +144,34 @@ The following checks only match when `i` is an **InstanceOfClass**
 For the `DesignatedType` check, `Norm(C, R)` is the set of instance values
 that designate any class `c` in `C` for a slot of range `R`.
 
-For each class `c` and each value `x` matching range `R` in the table
-below, include the typed instance `R^x` in `Norm(C, R)`.
+For a scalar range, use the first type listed in the table encountered
+when starting at `R` and following `typeof` toward its ancestors. For each
+class `c` and each matching value `x`, include `R^x` in `Norm(C, R)`.
+The value retains its declared type `R` and remains subject to its constraints.
 
-| Range        | Matching values for `c`                              |
+| Type         | Matching values for `c`                              |
 |--------------|------------------------------------------------------|
 | `string`     | { `c.name` }                                         |
 | `curie`      | { **CURIE**(`c.class_uri`) }                         |
 | `uri`        | { **URI**(`c.class_uri`) }                           |
 | `uriorcurie` | { **CURIE**(`c.class_uri`), **URI**(`c.class_uri`) } |
 
-For example, given an instance
+For an enumeration range `R`, include `R[p]` for each permissible value
+`p` that satisfies one of the following conditions for a class `c` in `C`:
+
+* If `p.meaning` is present, **URI**(`p.meaning`) equals **URI**(`c.class_uri`).
+* Otherwise, `p.text` equals `c.name` exactly.
+
+For example, a permissible value `BIZ` with meaning `ex:Business` designates
+a class with URI `ex:Business`. Without a meaning, `BIZ` does not designate
+a class named `Business`.
+
+For a string-valued type designator, suppose the initial target class
+when deserializing from JSON is `Organization`:
 
 > `Organization(name="acme", type=String^"Business")`
 
-And a schema that includes:
+The schema includes the following definitions:
 
 ```python
 ClassDefinition(
@@ -172,7 +185,13 @@ ClassDefinition(
     ...
 ```
 
-This will pass the `DesignatedType` check, because:
+Because `type` designates the instance type, the *deepening* procedure in
+[Mapping from JSON](06mapping.md#mapping-from-json) uses `"Business"` to
+resolve the instance class to `Business`, a subclass of `Organization`.
+The `DesignatedType` check therefore uses `A*(Business)`, not the ancestor
+set of the initial target class `Organization`.
+
+The instance passes the `DesignatedType` check because:
 
 * `A*(ClassDefinition&Business) = { ..., ClassDefinition&Organization, ... }`
 * `Norm(A*(ClassDefinition&Business), TypeDefinition&string) = { ..., String^"Business", ... }`
