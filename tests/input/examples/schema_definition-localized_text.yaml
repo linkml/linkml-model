@@ -1,0 +1,58 @@
+id: https://w3id.org/linkml/examples/localized_text
+title: Localized Text Example
+name: localized-text-example
+description: >-
+  This demonstrates the built-in LocalizedText class, whose values are either a plain string
+  or a mapping of language tags to text in that language.
+license: https://creativecommons.org/publicdomain/zero/1.0/
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  ex: https://w3id.org/linkml/examples/localized_text/
+  dcterms: http://purl.org/dc/terms/
+
+default_prefix: ex
+default_range: string
+
+imports:
+  - linkml:types
+
+
+#==================================
+# Classes                         #
+#==================================
+
+classes:
+  LocalizedText:
+    class_uri: linkml:LocalizedText
+    description: >-
+      Text with optional translations. Recognised by its class_uri, so any name works.
+
+  Dataset:
+    description: a dataset with a label that may be given in several languages
+    attributes:
+      id:
+        identifier: true
+        range: uriorcurie
+        description: the identifier of the dataset
+      label:
+        slot_uri: dcterms:title
+        range: LocalizedText
+        description: the name of the dataset, either plain or per language
+        examples:
+          - value: Air quality measurements
+            description: >-
+              a plain value: a JSON string, and an xsd:string literal in RDF
+          - object:
+              en: Air quality measurements
+              pl: Pomiary jakości powietrza
+            description: >-
+              a multi-language value: a JSON object keyed by language tag, and the
+              literals "Air quality measurements"@en and "Pomiary jakości powietrza"@pl in RDF
+          - object:
+              en-US: Color index
+              en-GB: Colour index
+              de-AT: Farbindex
+            description: >-
+              a multi-language value with regional tags. Which entry a request for "en" or "de"
+              returns is up to the implementation.
