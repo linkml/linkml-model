@@ -181,10 +181,31 @@ may choose to assign the most specific value allowed to the slot.
 
 ### Enum checks
 
+Enum validation checks membership in `PVs(e)`, the value set defined in
+[Calculate Permissible Values](04derived-schemas.md#algorithm-calculate-permissible-values).
+The same membership rule applies to both
+[open enumerations](03schemas.md#open-enumerations) and
+[closed enumerations](03schemas.md#closed-enumerations).
 
-| **T**  | Element         | Check         | Fail Condition                     |
-|--------|-----------------|---------------|------------------------------------|
-| `in`   | `<Enum>[<PV>]`  | `Permissible` | `<PV>  ∉ <Enum>.permissible_value` |
+| **T** | Element | Check | Fail Condition |
+|-------|---------|-------|----------------|
+| `in` | `<Enum>[<PV>]` | `Permissible` | `<PV>` is established to be outside `PVs(<Enum>)` |
+
+Constraints that depend only on the schema can be evaluated without access to
+external resources. This includes `inherits`, `include`, and `minus` when the
+value sets of their operands can themselves be determined from the schema alone.
+
+Membership passes when the value is established to be in the set.
+If an unresolved constraint could change whether
+the candidate belongs to the set, validation is incomplete for that value.
+For example, an unresolved query that only adds values does not prevent a
+listed value from passing when no subtraction applies.
+
+A generated `type: string` schema represents the value set exactly when it is
+the set of all strings. As a fallback for unresolved constraints, it can accept
+strings outside the permitted set. Emitting only the listed values can also
+reject values that an unevaluated constraint would add. These approximations do
+not determine membership in the LinkML value set.
 
 ### Rules
 
