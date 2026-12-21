@@ -370,6 +370,11 @@ and values derived from concepts, queries, or a code set. Subtract the sets in
 `minus`, then add the sets in `include`. An `include` or `minus` expression can
 refer to a named enum through its own `inherits` slot.
 
+For example, to select descendants of `X` except descendants of `Y`, use
+`reachable_from` for `X` and a `minus` expression with `reachable_from` for
+`Y`. Subtraction applies to the query results as well as the listed values.
+An explicit `include` can then restore individual excluded identifiers.
+
 ```
 PVs(e):
   if e is an open enumeration:
