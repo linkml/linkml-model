@@ -130,6 +130,8 @@ First a *deepening* procedure is applied. If `target` has an induced slot **s<su
 * If the range of **s<sup>t</sup>** is a TypeDefinition with uri `xsd:anyURI` then the ClassDefinitionName is indexed by the URI of the class
 * Otherwise the value of the **s<sup>t</sup>** is the target class name
 
+If the lookup does not yield any known class and **s<sup>t</sup>**.`allow_unknown_designator` is `True`, then the type of the instance is directly determined by **s<sup>t</sup>**.`range`.
+
 For each assignment, the induced slot `s` is calculated (see section 5 of the specification), and `s.range` is used for the target of subsequent calls to **tr<sup>-1</sup><sub>J</sub>**(*obj*, *target*).
 
 ## Translation to RDF
