@@ -358,15 +358,18 @@ PVs(e):
     pvs = pvs U PVs(e')
   for e' in e.include:
     pvs = pvs U PVs(e')
-  for e' in e.minus:
-    pvs = pvs - PVs(e')
   for pv in e.concepts:
     pvs = pvs U pv
   if e.reachable_from:
     pvs = pvs U ResolveQuery(e.reachable_from)
   if e.matches:
     pvs = pvs U ResolveMatch(e.matches)
+  for e' in e.minus:
+    pvs = pvs - PVs(e')
 ```
+
+`minus` is subtracted last, so it also removes values that `concepts`, `reachable_from` and
+`matches` add.
 
 The `ResolveQuery` applied to `q` operates over an external ontology of vocabulary resource
 indicated by `q.source_ontology`. Each such ontology has a *graph presentation* which the
