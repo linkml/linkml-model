@@ -2582,7 +2582,7 @@ classes:
     class_uri: linkml:Any
     description: An unconstrained type or object
     comments:
-      - If you don’t explicitly declare a range, the default_range is used instead, and the default value of default_range is string
+      - 'A slot with no range does not default to Any: default_range is used instead, which is string by default.'
       - Any class in the schema can take on this role by being declared as linkml:Any using class_uri
     see_also:
       - https://linkml.io/linkml/schemas/advanced.html#linkml-any-type
@@ -3384,11 +3384,11 @@ enums:
     description: enumeration of conditions by which a slot value should be set
     permissible_values:
       UNCOMMITTED:
-        description: Slot value may or may not be present
+        description: No constraint on presence
       PRESENT:
-        description: Slot value is present
+        description: A value must be present (for lists, at least one value)
       ABSENT:
-        description: Slot value is absent
+        description: A value must be absent (for lists, empty)
     status: testing
     see_also:
       - https://github.com/orgs/linkml/discussions/3813
@@ -3428,10 +3428,10 @@ enums:
         description: The element and the alias have related meanings.
         meaning: skos:relatedMatch
       BROAD_SYNONYM:
-        description: The element has a broader meaning than the alias.
+        description: The alias has a broader meaning than the element.
         meaning: skos:broaderMatch
       NARROW_SYNONYM:
-        description: The element has a narrower meaning than the alias.
+        description: The alias has a narrower meaning than the element.
         meaning: skos:narrowerMatch
 
   obligation_level_enum:
