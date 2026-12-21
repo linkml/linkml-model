@@ -382,7 +382,7 @@ edges from `A` to `B` with label `R`.
 ```
 ResolveQuery(q: ReachabilityQuery):
   G = as_graph(q.source_ontology)
-  G = FilterEdges(p in q.relationship_types)
+  G = FilterEdges(G, p in q.relationship_types)
   pvs = {}
   for n in q.source_nodes
     pvs = pvs U Closure(G, parent, n)
