@@ -349,20 +349,56 @@ The function `AddMissingValues(s, c)` is calculated for a **SlotDefinition** acc
 
 ### Algorithm: Calculate Permissible Values
 
-The set of permissible values for an Enum may be specified as a static fixes list OR as a dynamic query OR both
+The value-set constraints are `permissible_values`, `code_set`,
+`inherits`, `include`, `minus`, `reachable_from`, `matches`, and `concepts`.
+A multivalued slot in this list with no values is treated as absent.
+`code_set_tag` and `code_set_version`
+qualify a code set but do not constrain values independently. `pv_formula`
+requires `code_set` and must not accompany an explicit list of values.
+
+A `code_set` without `permissible_values` or a `pv_formula` constrains the enum,
+but does not specify how permissible values are derived from the code set.
+Its contribution to the value set therefore remains unresolved. A `code_set` accompanying
+an explicit list does not implicitly expand that list.
+
+`PVs(e)` is the set of permissible values of a named enum or an anonymous enum
+expression. For an [open enumeration](03schemas.md#open-enumerations), this is
+the set of all strings. An empty anonymous expression contributes the empty set.
+
+For other enums and expressions, start with the listed values, inherited values,
+and values derived from concepts, queries, or a code set. Subtract the sets in
+`minus`, then add the sets in `include`. An `include` or `minus` expression can
+refer to a named enum through its own `inherits` slot.
 
 ```
 PVs(e):
-  pvs = Texts(e.permissible_values)
+  if e is an open enumeration:
+    return AllStrings
+  pvs = Texts(e.permissible_values) ∪ Set(e.concepts)
+  if e.code_set is supplied and e.permissible_values is empty:
+    pvs = pvs ∪ ResolveCodeSet(e)
+  if e.matches is supplied:
+    pvs = pvs ∪ ResolveMatch(e.matches)
+  if e.reachable_from is supplied:
+    pvs = pvs ∪ ResolveQuery(e.reachable_from)
   for e' in e.inherits:
-    pvs = pvs U PVs(e')
+    pvs = pvs ∪ PVs(e')
   for e' in e.minus:
     pvs = pvs - PVs(e')
-  for pv in e.concepts:
-    pvs = pvs U pv
-  for q in e.reachable_from:
-    pvs = pvs U ResolveQuery(q)
+  for e' in e.include:
+    pvs = pvs ∪ PVs(e')
+  return pvs
 ```
+
+Omitted lists are treated as empty. `ResolveCodeSet` applies `pv_formula` to
+the declared code set, taking any version qualifier into account. If `pv_formula`
+is absent, the result is unresolved.
+
+`ResolveMatch` returns the concept identifiers in `source_ontology`
+that match the regular expression `identifier_pattern`.
+A constraint that cannot be evaluated contributes an
+unknown set to the calculation. A query that succeeds with no results
+contributes the empty set.
 
 The `ResolveQuery` applied to `q` operates over an external ontology of vocabulary resource
 indicated by `r.source_ontology`. Each such ontology has a *graph presentation* which the
