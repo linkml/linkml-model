@@ -349,37 +349,111 @@ The function `AddMissingValues(s, c)` is calculated for a **SlotDefinition** acc
 
 ### Algorithm: Calculate Permissible Values
 
-The set of permissible values for an Enum may be specified as a static fixes list OR as a dynamic query OR both
+The value-set constraints are `permissible_values`, `code_set`,
+`inherits`, `include`, `minus`, `reachable_from`, `matches`, and `concepts`.
+A multivalued slot in this list with no values is treated as absent.
+`code_set_tag` and `code_set_version`
+qualify a code set but do not constrain values independently. `pv_formula`
+requires `code_set` and must not accompany an explicit list of values.
+
+A `code_set` without `permissible_values` or a `pv_formula` constrains the enum,
+but does not specify how permissible values are derived from the code set.
+Its contribution to the value set therefore remains unresolved. A `code_set` accompanying
+an explicit list does not implicitly expand that list.
+
+`PVs(e)` is the set of permissible values of a named enum or an anonymous enum
+expression. For an [open enumeration](03schemas.md#open-enumerations), this is
+the set of all strings. An empty anonymous expression contributes the empty set.
+
+For other enums and expressions, start with the listed values, inherited values,
+and values derived from concepts, queries, or a code set. Subtract the sets in
+`minus`, then add the sets in `include`. An `include` or `minus` expression can
+refer to a named enum through its own `inherits` slot.
+
+For example, to select descendants of `X` except descendants of `Y`, use
+`reachable_from` for `X` and a `minus` expression with `reachable_from` for
+`Y`. Subtraction applies to the query results as well as the listed values.
+An explicit `include` can then restore individual excluded identifiers.
 
 ```
 PVs(e):
-  pvs = Texts(e.permissible_values)
+  if e is an open enumeration:
+    return AllStrings
+  pvs = Texts(e.permissible_values) ∪ Set(e.concepts)
+  if e.code_set is supplied and e.permissible_values is empty:
+    pvs = pvs ∪ ResolveCodeSet(e)
+  if e.matches is supplied:
+    pvs = pvs ∪ ResolveMatch(e.matches)
+  if e.reachable_from is supplied:
+    pvs = pvs ∪ ResolveQuery(e.reachable_from)
   for e' in e.inherits:
-    pvs = pvs U PVs(e')
+    pvs = pvs ∪ PVs(e')
   for e' in e.minus:
     pvs = pvs - PVs(e')
-  for pv in e.concepts:
-    pvs = pvs U pv
-  for q in e.reachable_from:
-    pvs = pvs U ResolveQuery(q)
+  for e' in e.include:
+    pvs = pvs ∪ PVs(e')
+  return pvs
 ```
 
-The `ResolveQuery` applied to `q` operates over an external ontology of vocabulary resource
-indicated by `r.source_ontology`. Each such ontology has a *graph presentation* which the
+Omitted lists are treated as empty. `ResolveCodeSet` applies `pv_formula` to
+the declared code set, taking any version qualifier into account. If `pv_formula`
+is absent, the result is unresolved.
+
+A constraint that cannot be evaluated contributes an
+unknown set to the calculation. A query that succeeds with no results
+contributes the empty set.
+
+Referencing an open enum is not a schema error. Set operations use its
+permitted strings, not its empty list of declared values. For example,
+let `Open` be a named open enum:
+
+| Enum definition | `PVs(e)` |
+|-----------------|----------|
+| Inherits `Open`, or includes an expression that inherits `Open` | All strings |
+| Inherits `Open` and subtracts an expression listing `X` | All strings except `X` |
+| Inherits `Open`, subtracts `X`, then includes `X` again | All strings: `include` applies after `minus` |
+| Subtracts an expression that inherits `Open` from a seed of strings | Empty unless `include` adds values back |
+| Has only `minus` | Empty: subtraction starts from an empty seed |
+
+The `ResolveQuery` applied to `q` operates over an external ontology or vocabulary resource
+indicated by `q.source_ontology`. Each such ontology has a *graph presentation* which the
 query is resolved against. Each resource may choose to present itself as a graph in an application
 specific way. For OWL ontologies, it is recommended that the OWL TBox is presented as a graph
 following the Relation Graph pattern, i.e. axioms such as `A SubClassOf R some B` are presented as
 edges from `A` to `B` with label `R`.
 
+If `relationship_types` is omitted or empty, follow `rdfs:subClassOf` edges.
+From each source node, follow incoming edges to descendants or, when
+`traverse_up` is true, outgoing edges to ancestors. `is_direct` limits
+traversal to one edge. Otherwise, follow paths of one or more edges.
+`include_self` adds the starting node independently of the traversal depth.
+
 ```
-ResolveQuery(q: EnumExpression):
+ResolveQuery(q: ReachabilityQuery):
   G = as_graph(q.source_ontology)
-  G = FilterEdges(p in g.relationship_types)
+  predicates = q.relationship_types or {rdfs:subClassOf}
+  G = FilterEdges(G, predicates)
+  step = parent if q.traverse_up else child
   pvs = {}
-  for n in q.source_nodes
-    pvs = pvs U Closure(G, parent, n)
-    if q.reflexive:
-      pvs = pvs U {n}
+  for n in q.source_nodes:
+    reached = step(G, n) if q.is_direct else Closure(G, step, n)
+    pvs = pvs ∪ (reached - {n})
+    if q.include_self:
+      pvs = pvs ∪ {n}
+  return pvs
+```
+
+`ResolveMatch` searches each concept identifier in the source ontology,
+not its label. The regular expression can match any part of the identifier.
+For example, `123` matches both `EX:123` and `EX:1234`. Use `^EX:123$`
+to match only the complete CURIE `EX:123`.
+
+```
+ResolveMatch(q: MatchQuery):
+  pvs = {}
+  for id in ConceptIdentifiers(q.source_ontology):
+    if RegexSearch(q.identifier_pattern, id):
+      pvs = pvs ∪ {id}
   return pvs
 ```
 
