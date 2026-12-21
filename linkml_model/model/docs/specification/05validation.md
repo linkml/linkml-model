@@ -120,7 +120,7 @@ The following checks only match when `i` is an **AtomicInstance**
 
 | **T**  | Element               | Check                 | Fail Condition                                              |
 |--------|-----------------------|-----------------------|-------------------------------------------------------------|
-| `in`   | `<Type>^<Value>`      | `Datatype`            | **Conforms**(`<Value>`, `<Type>.uri`)                       |
+| `in`   | `<Type>^<Value>`      | `Datatype`            | not **Conforms**(`<Value>`, `<Type>.uri`)                   |
 | `in`   | `<Type>^<Value>`      | `MaximumValue`        | `<Value> > <slot>.maximum_value`                            |
 | `in`   | `<Type>^<Value>`      | `MinimumValue`        | `<Value> < <slot>.minimum_value`                            |
 | `in`   | `<Type>^<Value>`      | `Pattern`             | `<Value> !~ <slot>.pattern`                                 |
