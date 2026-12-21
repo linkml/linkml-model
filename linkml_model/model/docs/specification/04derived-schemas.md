@@ -382,10 +382,14 @@ edges from `A` to `B` with label `R`.
 ```
 ResolveQuery(q: ReachabilityQuery):
   G = as_graph(q.source_ontology)
-  G = FilterEdges(G, p in q.relationship_types)
+  G = FilterEdges(G, p in q.relationship_types or {rdfs:subClassOf})
+  step = parent if q.traverse_up else child
   pvs = {}
-  for n in q.source_nodes
-    pvs = pvs U Closure(G, parent, n)
+  for n in q.source_nodes:
+    if q.is_direct:
+      pvs = pvs U step(G, n)
+    else:
+      pvs = pvs U Closure(G, step, n)
     if q.include_self:
       pvs = pvs U {n}
   return pvs
