@@ -400,21 +400,33 @@ A constraint that cannot be evaluated contributes an
 unknown set to the calculation. A query that succeeds with no results
 contributes the empty set.
 
-The `ResolveQuery` applied to `q` operates over an external ontology of vocabulary resource
-indicated by `r.source_ontology`. Each such ontology has a *graph presentation* which the
+Referencing an open enum is not a schema error. Set operations use its
+permitted strings, not its empty list of declared values. For example,
+let `Open` be a named open enum:
+
+| Enum definition | `PVs(e)` |
+|-----------------|----------|
+| Inherits `Open`, or includes an expression that inherits `Open` | All strings |
+| Inherits `Open` and subtracts an expression listing `X` | All strings except `X` |
+| Inherits `Open`, subtracts `X`, then includes `X` again | All strings: `include` applies after `minus` |
+| Subtracts an expression that inherits `Open` from a seed of strings | Empty unless `include` adds values back |
+| Has only `minus` | Empty: subtraction starts from an empty seed |
+
+The `ResolveQuery` applied to `q` operates over an external ontology or vocabulary resource
+indicated by `q.source_ontology`. Each such ontology has a *graph presentation* which the
 query is resolved against. Each resource may choose to present itself as a graph in an application
 specific way. For OWL ontologies, it is recommended that the OWL TBox is presented as a graph
 following the Relation Graph pattern, i.e. axioms such as `A SubClassOf R some B` are presented as
 edges from `A` to `B` with label `R`.
 
 ```
-ResolveQuery(q: EnumExpression):
+ResolveQuery(q: ReachabilityQuery):
   G = as_graph(q.source_ontology)
-  G = FilterEdges(p in g.relationship_types)
+  G = FilterEdges(G, q.relationship_types)
   pvs = {}
-  for n in q.source_nodes
+  for n in q.source_nodes:
     pvs = pvs U Closure(G, parent, n)
-    if q.reflexive:
+    if q.include_self:
       pvs = pvs U {n}
   return pvs
 ```
