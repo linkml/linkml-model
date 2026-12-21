@@ -156,6 +156,16 @@ The value retains its declared type `R` and remains subject to its constraints.
 | `uri`        | { **URI**(`c.class_uri`) }                           |
 | `uriorcurie` | { **CURIE**(`c.class_uri`), **URI**(`c.class_uri`) } |
 
+For an enumeration range `R`, include `R[p]` for each permissible value
+`p` that satisfies one of the following conditions for a class `c` in `C`:
+
+* If `p.meaning` is present, **URI**(`p.meaning`) equals **URI**(`c.class_uri`).
+* Otherwise, `p.text` equals `c.name` exactly.
+
+For example, a permissible value `BIZ` with meaning `ex:Business` designates
+a class with URI `ex:Business`. Without a meaning, `BIZ` does not designate
+a class named `Business`.
+
 For example, given an instance
 
 > `Organization(name="acme", type=String^"Business")`
