@@ -396,7 +396,9 @@ ResolveQuery(q: ReachabilityQuery):
 ```
 
 `ResolveMatch` applied to `q` returns the identifiers of the concepts in `q.source_ontology`
-that match the regular expression `q.identifier_pattern`.
+whose CURIE matches the regular expression `q.identifier_pattern`. As with `pattern`, the
+expression is not anchored: it may match any part of the CURIE, and `^...$` makes it match the
+whole CURIE.
 
 ```
 ResolveMatch(q: MatchQuery):
