@@ -51,7 +51,7 @@ The following holds for any validation procedure:
 | `Pattern`             | ERROR     |                        | `PatternConstraintComponent`      |
 | `EqualsExpression`    | INFERENCE |                        | `EqualsConstraintComponent`       |
 | `StringSerialization` | INFERENCE |                        | `EqualsConstraintComponent`       |
-| `TypeDesignator`      | INFERENCE |                        |                                   |
+| `DesignatedType`      | INFERENCE |                        |                                   |
 
 For the `INFERENCE` type, the validation procedure MAY fill in missing values in the instance.
 There is only an error if the inferred value is not consistent with the asserted value.
