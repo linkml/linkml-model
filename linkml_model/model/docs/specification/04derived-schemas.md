@@ -424,15 +424,24 @@ specific way. For OWL ontologies, it is recommended that the OWL TBox is present
 following the Relation Graph pattern, i.e. axioms such as `A SubClassOf R some B` are presented as
 edges from `A` to `B` with label `R`.
 
+If `relationship_types` is omitted or empty, follow `rdfs:subClassOf` edges.
+From each source node, follow incoming edges to descendants or, when
+`traverse_up` is true, outgoing edges to ancestors. `is_direct` limits
+traversal to one edge. Otherwise, follow paths of one or more edges.
+`include_self` adds the starting node independently of the traversal depth.
+
 ```
 ResolveQuery(q: ReachabilityQuery):
   G = as_graph(q.source_ontology)
-  G = FilterEdges(G, q.relationship_types)
+  predicates = q.relationship_types or {rdfs:subClassOf}
+  G = FilterEdges(G, predicates)
+  step = parent if q.traverse_up else child
   pvs = {}
   for n in q.source_nodes:
-    pvs = pvs U Closure(G, parent, n)
+    reached = step(G, n) if q.is_direct else Closure(G, step, n)
+    pvs = pvs ∪ (reached - {n})
     if q.include_self:
-      pvs = pvs U {n}
+      pvs = pvs ∪ {n}
   return pvs
 ```
 
