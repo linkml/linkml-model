@@ -141,11 +141,13 @@ The following checks only match when `i` is an **InstanceOfClass**
 | `in`   | `<Class>(..., <subslot>=<V>, ...)` | `ApplicableSlot`  | `subslot ∉ <Class>.attributes`                                                  |
 | `in`   | `<Class>(..., <ts>=<V>, ...)`      | `DesignatedType`  | `∃ v ∈ L(<V>): v ∉ Norm(A*(<Class>), ts.range)` and `ts.designates_type = True` |
 
-For the DesignatedType check, the `Norm` function takes as input as a list of classes,
-and expands these according to the range of the slot `ts` that designates the type.
+For the `DesignatedType` check, `Norm(C, R)` is the set of instance values
+that designate any class `c` in `C` for a slot of range `R`.
 
+For each class `c` and each value `x` matching range `R` in the table
+below, include the typed instance `R^x` in `Norm(C, R)`.
 
-| Range        | Match                                                |
+| Range        | Matching values for `c`                              |
 |--------------|------------------------------------------------------|
 | `string`     | { `c.name` }                                         |
 | `curie`      | { **CURIE**(`c.class_uri`) }                         |
