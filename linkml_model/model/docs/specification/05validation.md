@@ -51,7 +51,7 @@ The following holds for any validation procedure:
 | `Pattern`             | ERROR     |                        | `PatternConstraintComponent`      |
 | `EqualsExpression`    | INFERENCE |                        | `EqualsConstraintComponent`       |
 | `StringSerialization` | INFERENCE |                        | `EqualsConstraintComponent`       |
-| `TypeDesignator`      | INFERENCE |                        |                                   |
+| `DesignatedType`      | INFERENCE |                        |                                   |
 
 For the `INFERENCE` type, the validation procedure MAY fill in missing values in the instance.
 There is only an error if the inferred value is not consistent with the asserted value.
@@ -120,7 +120,7 @@ The following checks only match when `i` is an **AtomicInstance**
 
 | **T**  | Element               | Check                 | Fail Condition                                              |
 |--------|-----------------------|-----------------------|-------------------------------------------------------------|
-| `in`   | `<Type>^<Value>`      | `Datatype`            | **Conforms**(`<Value>`, `<Type>.uri`)                       |
+| `in`   | `<Type>^<Value>`      | `Datatype`            | not **Conforms**(`<Value>`, `<Type>.uri`)                   |
 | `in`   | `<Type>^<Value>`      | `MaximumValue`        | `<Value> > <slot>.maximum_value`                            |
 | `in`   | `<Type>^<Value>`      | `MinimumValue`        | `<Value> < <slot>.minimum_value`                            |
 | `in`   | `<Type>^<Value>`      | `Pattern`             | `<Value> !~ <slot>.pattern`                                 |
@@ -141,11 +141,13 @@ The following checks only match when `i` is an **InstanceOfClass**
 | `in`   | `<Class>(..., <subslot>=<V>, ...)` | `ApplicableSlot`  | `subslot ∉ <Class>.attributes`                                                  |
 | `in`   | `<Class>(..., <ts>=<V>, ...)`      | `DesignatedType`  | `∃ v ∈ L(<V>): v ∉ Norm(A*(<Class>), ts.range)` and `ts.designates_type = True` |
 
-For the DesignatedType check, the `Norm` function takes as input as a list of classes,
-and expands these according to the range of the slot `ts` that designates the type.
+For the `DesignatedType` check, `Norm(C, R)` is the set of instance values
+that designate any class `c` in `C` for a slot of range `R`.
 
+For each class `c` and each value `x` matching range `R` in the table
+below, include the typed instance `R^x` in `Norm(C, R)`.
 
-| Range        | Match                                                |
+| Range        | Matching values for `c`                              |
 |--------------|------------------------------------------------------|
 | `string`     | { `c.name` }                                         |
 | `curie`      | { **CURIE**(`c.class_uri`) }                         |
@@ -166,7 +168,7 @@ ClassDefinition(
 ClassDefinition(
   name="Organization",
   attributes=[
-    SlotDefinition(name="type", range=TypeDefinition&string),
+    SlotDefinition(name="type", range=TypeDefinition&string, designates_type=True),
     ...
 ```
 
@@ -174,7 +176,7 @@ This will pass the `DesignatedType` check, because:
 
 * `A*(ClassDefinition&Business) = { ..., ClassDefinition&Organization, ... }`
 * `Norm(A*(ClassDefinition&Business), TypeDefinition&string) = { ..., String^"Business", ... }`
-* `String^"Business" ∉ { ..., String^"Business", ... }`
+* `String^"Business" ∈ { ..., String^"Business", ... }`
 
 DesignatedType checks can also executed in inference mode, where an inference engine
 may choose to assign the most specific value allowed to the slot.
