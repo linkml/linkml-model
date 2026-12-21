@@ -469,6 +469,69 @@ Any instance *e* of a EnumDefinition may have assignments in any of the followin
 
 
 
+### Closed enumerations
+
+The **value set** of an enum expression is the result of the
+[Calculate Permissible Values](04derived-schemas.md#algorithm-calculate-permissible-values)
+algorithm, which also defines the value-set constraints.
+
+Enumerations are closed by default. An enum expression that is not
+[open](#open-enumerations) is a **closed enumeration**: a value must belong
+to its calculated value set. If that set is empty, no value satisfies it.
+
+Listed permissible values are constraints, not recommendations.
+For example, if the only constraint lists `IE` and `GB`, `FR` is invalid.
+
+To allow unlisted strings without changing the enum, use `any_of` on the slot:
+
+```yaml
+enums:
+  ListedJurisdiction:
+    permissible_values:
+      IE: {}
+      GB: {}
+slots:
+  jurisdiction:
+    any_of:
+      - range: ListedJurisdiction
+      - range: string
+```
+
+The slot accepts any string. `IE` and `GB` satisfy both alternatives, while
+`FR` satisfies only the `string` alternative. The enum itself remains closed.
+Adding `pattern: '^LOCAL-[0-9]+$'` to the `string` alternative would allow
+local codes such as `LOCAL-42` alongside the listed codes, but reject `FR`.
+
+A generator that cannot resolve a closed enum's constraints may emit
+`type: string` when no values are available. This fallback can admit invalid
+strings; it does not make the enum open. See
+[Enum checks](05validation.md#enum-checks) for how unresolved constraints
+affect validation.
+
+### Open enumerations
+
+Here *open* means unconstrained, not a list of advisory values that callers
+may extend.
+
+A named `EnumDefinition` is an **open enumeration** if it has no listed
+permissible values and no other value-set constraint as defined in
+[Calculate Permissible Values](04derived-schemas.md#algorithm-calculate-permissible-values).
+An omitted or empty `permissible_values` list alone does not establish openness.
+
+An open enumeration accepts any string, subject to other applicable slot and
+instance constraints. For example:
+
+```yaml
+enums:
+  Jurisdiction:
+    description: An open set of jurisdiction codes
+```
+
+A slot with this enum as its range permits strings such as `IE` and `GB`.
+See [Calculate Permissible Values](04derived-schemas.md#algorithm-calculate-permissible-values)
+for how open enums compose with other value sets and
+[Enum checks](05validation.md#enum-checks) for validation.
+
 ### EnumDefinition: Normative subset UML
 
 A subset of the above normative slots are depicted as follows:
