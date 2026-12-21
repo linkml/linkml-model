@@ -166,7 +166,7 @@ ClassDefinition(
 ClassDefinition(
   name="Organization",
   attributes=[
-    SlotDefinition(name="type", range=TypeDefinition&string),
+    SlotDefinition(name="type", range=TypeDefinition&string, designates_type=True),
     ...
 ```
 
@@ -174,7 +174,7 @@ This will pass the `DesignatedType` check, because:
 
 * `A*(ClassDefinition&Business) = { ..., ClassDefinition&Organization, ... }`
 * `Norm(A*(ClassDefinition&Business), TypeDefinition&string) = { ..., String^"Business", ... }`
-* `String^"Business" ∉ { ..., String^"Business", ... }`
+* `String^"Business" ∈ { ..., String^"Business", ... }`
 
 DesignatedType checks can also executed in inference mode, where an inference engine
 may choose to assign the most specific value allowed to the slot.
