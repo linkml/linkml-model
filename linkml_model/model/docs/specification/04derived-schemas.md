@@ -349,7 +349,7 @@ The function `AddMissingValues(s, c)` is calculated for a **SlotDefinition** acc
 
 ### Algorithm: Calculate Permissible Values
 
-The set of permissible values for an Enum may be specified as a static fixes list OR as a dynamic query OR both
+The set of permissible values for an Enum may be specified as a static fixed list OR as a dynamic query OR both
 
 ```
 PVs(e):
@@ -372,7 +372,7 @@ PVs(e):
 `minus` is subtracted last, so it also removes values that `concepts`, `reachable_from` and
 `matches` add.
 
-The `ResolveQuery` applied to `q` operates over an external ontology of vocabulary resource
+The `ResolveQuery` applied to `q` operates over an external ontology or vocabulary resource
 indicated by `q.source_ontology`. Each such ontology has a *graph presentation* which the
 query is resolved against. Each resource may choose to present itself as a graph in an application
 specific way. For OWL ontologies, it is recommended that the OWL TBox is presented as a graph
