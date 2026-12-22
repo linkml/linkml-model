@@ -49,6 +49,8 @@ The following holds for any validation procedure:
 | `MinimumValue`        | ERROR     |                        | `MinInclusiveConstraintComponent` |
 | `MaximumValue`        | ERROR     |                        | `MaxInclusiveConstraintComponent` |
 | `Pattern`             | ERROR     |                        | `PatternConstraintComponent`      |
+| `MinimumLength`       | ERROR     |                        | `MinLengthConstraintComponent`    |
+| `MaximumLength`       | ERROR     |                        | `MaxLengthConstraintComponent`    |
 | `EqualsExpression`    | INFERENCE |                        | `EqualsConstraintComponent`       |
 | `StringSerialization` | INFERENCE |                        | `EqualsConstraintComponent`       |
 | `TypeDesignator`      | INFERENCE |                        |                                   |
@@ -125,6 +127,8 @@ The following checks only match when `i` is an **AtomicInstance**
 | `in`   | `<Type>^<Value>`      | `MinimumValue`        | `<Value> < <slot>.minimum_value`                            |
 | `in`   | `<Type>^<Value>`      | `Pattern`             | `<Value> !~ <slot>.pattern`                                 |
 | `in`   | `<Class>&<Reference>` | `Pattern`             | `<Reference> !~ <slot>.pattern`                             |
+| `in`   | `<Type>^<Value>`      | `MinimumLength`       | **Length**(`<Value>`) < `<slot>.minimum_length`             |
+| `in`   | `<Type>^<Value>`      | `MaximumLength`       | **Length**(`<Value>`) > `<slot>.maximum_length`             |
 | `in`   | `<Type>^<Value>`      | `EqualsExpression`    | `<Value> != Eval(<slot>.equals_expression(parent))`         |
 | `in`   | `<Type>^<Value>`      | `StringSerialization` | `<Value> != Stringify(<slot>.string_serialization(parent))` |
 

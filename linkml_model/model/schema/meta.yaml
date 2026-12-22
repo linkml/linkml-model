@@ -2159,22 +2159,36 @@ slots:
   minimum_length:
     rank: 36
     range: integer
-#    minimum_value: 0
     inherited: true
     description: >-
       the string value must contain at least this many characters (Unicode code-points).
     comments:
+      - Must be 0 or greater.
       - For binary values (like base64Binary), this restriction should measure the number of octets instead.
+      - For a multivalued slot this applies to each value. The number of values is constrained by minimum_cardinality and maximum_cardinality.
+      - The behavior for a slot whose range is not string-based (like integer) is undefined, as different frameworks handle this differently.
+    exact_mappings:
+      - sh:minLength
+    in_subset:
+      - SpecificationSubset
+      - BasicSubset
 
   maximum_length:
     rank: 37
     range: integer
-#    minimum_value: 0
     inherited: true
     description: >-
       the string value must contain at most this many characters (Unicode code-points).
     comments:
+      - Must be 0 or greater.
       - For binary values (like base64Binary), this restriction should measure the number of octets instead.
+      - For a multivalued slot this applies to each value. The number of values is constrained by minimum_cardinality and maximum_cardinality.
+      - The behavior for a slot whose range is not string-based (like integer) is undefined, as different frameworks handle this differently.
+    exact_mappings:
+      - sh:maxLength
+    in_subset:
+      - SpecificationSubset
+      - BasicSubset
 
 
   syntax:
