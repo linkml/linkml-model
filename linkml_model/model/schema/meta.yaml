@@ -1652,6 +1652,20 @@ slots:
     description: the slot must have range of a number and the value of the slot must equal the specified value
     status: unstable
 
+  equals_boolean:
+    is_a: list_value_specification_constant
+    range: boolean
+    inherited: true
+    description: the slot must have range boolean and the value of the slot must equal the specified value
+    examples:
+      - value: "true"
+        description: in a rule precondition, the rule applies only when the slot authored_by_agent is true
+      - value: "true"
+        description: in a rule postcondition, the slot ticket_required must be true
+    see_also:
+      - https://github.com/linkml/linkml/issues/1136
+    status: testing
+
   equals_expression:
     is_a: list_value_specification_constant
     range: string
@@ -2712,6 +2726,7 @@ classes:
       - equals_string
       - equals_string_in
       - equals_number
+      - equals_boolean
       - minimum_value
       - maximum_value
       - none_of
@@ -2966,6 +2981,7 @@ classes:
       - equals_string
       - equals_string_in
       - equals_number
+      - equals_boolean
       - equals_expression
       - exact_cardinality
       - minimum_cardinality
